@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-accent="aurora">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muhammad Moeez — Portfolio</title>
+  <style>
+    /* ===========================
+       1. THEME & DESIGN TOKENS
+       =========================== */
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --nav-h: 72px;
+      --transition: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Accent preset: Aurora (Purple -> Blue -> Cyan) */
+      --accent-1: #8b5cf6;
+      --accent-2: #3b82f6;
+      --accent-3: #06b6d4;
+      --gradient: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 52%, var(--accent-3) 100%);
+      --gradient-soft: linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(59, 130, 246, 0.14), rgba(6, 182, 212, 0.12));
+    }
+
+    [data-accent="ocean"] {
+      --accent-1: #2563eb;
+      --accent-2: #06b6d4;
+      --accent-3: #10b981;
+      --gradient-soft: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(6, 182, 212, 0.14), rgba(16, 185, 129, 0.12));
+    }
+
+    [data-accent="sunset"] {
+      --accent-1: #a855f7;
+      --accent-2: #ec4899;
+      --accent-3: #f97316;
+      --gradient-soft: linear-gradient(135deg, rgba(168, 85, 247, 0.16), rgba(236, 72, 153, 0.14), rgba(249, 115, 22, 0.12));
+    }
+
+    [data-theme="dark"] {
+      --bg: #070913;
+      --bg-elev: #0e1326;
+      --surface: rgba(16, 22, 44, 0.62);
+      --surface-solid: #111830;
+      --surface-hover: rgba(24, 33, 64, 0.8);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #eef2ff;
+      --text-muted: #9aa6c9;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --orb-opacity: 0.34;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f6fc;
+      --bg-elev: #ffffff;
+      --surface: rgba(255, 255, 255, 0.78);
+      --surface-solid: #ffffff;
+      --surface-hover: rgba(255, 255, 255, 0.96);
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.2);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.1);
+      --orb-opacity: 0.16;
+    }
+
+    /* ===========================
+       2. RESET & BASE STYLES
+       =========================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 16px); }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background var(--transition), color var(--transition);
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    img { max-width: 100%; display: block; }
+    .container { width: min(1160px, 92%); margin: 0 auto; }
+
+    /* Ambient animated background orbs */
+    .bg-canvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(95px);
+      opacity: var(--orb-opacity); animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 460px; height: 460px; background: var(--accent-1); top: -120px; left: -120px; }
+    .orb-2 { width: 420px; height: 420px; background: var(--accent-2); bottom: 10%; right: -100px; animation-delay: -6s; }
+    .orb-3 { width: 340px; height: 340px; background: var(--accent-3); top: 45%; left: 32%; animation-delay: -11s; }
+    @keyframes floatOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(40px, -30px) scale(1.1); }
+    }
+
+    /* Scroll progress bar */
+    #scrollProgress {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: var(--gradient); z-index: 1000;
+    }
+
+    /* Reusable glass card & buttons */
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      transition: transform var(--transition), border-color var(--transition), background var(--transition);
+    }
+    .glass:hover { border-color: var(--border-strong); }
+
+    .grad-text {
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); cursor: pointer; font-weight: 600; font-size: 0.9rem;
+      transition: transform var(--transition), box-shadow var(--transition), background var(--transition), border-color var(--transition);
+      white-space: nowrap;
+    }
+    .btn:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+    .btn-primary {
+      background: var(--gradient); color: #fff; border-color: transparent;
+      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.35);
+    }
+    .btn-primary:hover { box-shadow: 0 12px 30px rgba(139, 92, 246, 0.45); }
+    .btn-danger { background: rgba(239, 68, 68, 0.14); color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.24); }
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-icon { width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+      background: var(--gradient-soft); border: 1px solid var(--border); color: var(--text);
+    }
+    .badge-ok { background: rgba(16, 185, 129, 0.14); color: #34d399; border-color: rgba(16, 185, 129, 0.32); }
+    .badge-warn { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245, 158, 11, 0.32); }
+    .badge-muted { background: rgba(148, 163, 184, 0.14); color: var(--text-muted); }
+
+    /* ===========================
+       3. NAVBAR
+       =========================== */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; height: var(--nav-h); z-index: 900;
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { font-weight: 800; font-size: 1.12rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+    .brand-dot { width: 12px; height: 12px; border-radius: 4px; background: var(--gradient); box-shadow: 0 0 14px var(--accent-2); }
+    .nav-links { display: flex; align-items: center; gap: 4px; list-style: none; flex-wrap: nowrap; }
+    .nav-links a {
+      padding: 7px 11px; border-radius: 999px; font-size: 0.85rem; color: var(--text-muted);
+      transition: color var(--transition), background var(--transition);
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--gradient-soft); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .menu-toggle { display: none; }
+
+    /* ===========================
+       4. HERO & SECTIONS
+       =========================== */
+    section { padding: 88px 0; }
+    .section-head { margin-bottom: 36px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .section-label { font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent-3); margin-bottom: 6px; }
+    .section-title { font-size: clamp(1.7rem, 3vw, 2.35rem); font-weight: 800; letter-spacing: -0.03em; }
+
+    .hero { min-height: 100vh; display: flex; align-items: center; padding-top: calc(var(--nav-h) + 28px); }
+    .hero-grid { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 40px; align-items: center; }
+    .hero-title { font-size: clamp(2.4rem, 5vw, 4.1rem); line-height: 1.08; font-weight: 800; letter-spacing: -0.04em; margin: 16px 0; }
+    .hero-sub { font-size: clamp(1rem, 1.8vw, 1.2rem); color: var(--text-muted); max-width: 56ch; margin-bottom: 28px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+    .hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 460px; }
+    .stat-card { padding: 14px 16px; text-align: center; }
+    .stat-val { font-size: 1.45rem; font-weight: 800; }
+    .stat-lbl { font-size: 0.76rem; color: var(--text-muted); }
+
+    .hero-avatar-card { padding: 28px; text-align: center; position: relative; }
+    .avatar-ring {
+      width: 210px; height: 210px; margin: 0 auto 20px; border-radius: 50%; padding: 5px;
+      background: var(--gradient); box-shadow: 0 20px 55px rgba(59, 130, 246, 0.35);
+    }
+    .avatar-inner {
+      width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
+      background: var(--surface-solid); display: grid; place-items: center;
+      font-size: 3.4rem; font-weight: 800;
+    }
+    .avatar-inner img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Content Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .card { padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+    .card:hover { transform: translateY(-4px); }
+    .card-title { font-size: 1.12rem; font-weight: 700; }
+    .card-meta { font-size: 0.84rem; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .card-desc { color: var(--text-muted); font-size: 0.94rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; }
+    .tag { font-family: var(--font-mono); font-size: 0.72rem; padding: 4px 9px; border-radius: 7px; background: var(--gradient-soft); border: 1px solid var(--border); }
+
+    /* Skill Bars */
+    .skill-row { margin-bottom: 14px; }
+    .skill-row:last-child { margin-bottom: 0; }
+    .skill-top { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+    .skill-track { height: 9px; border-radius: 999px; background: rgba(148, 163, 184, 0.18); overflow: hidden; }
+    .skill-fill { height: 100%; border-radius: 999px; background: var(--gradient); width: 0%; transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Timeline */
+    .timeline { display: grid; gap: 18px; position: relative; padding-left: 24px; border-left: 2px solid var(--border-strong); }
+    .tl-item { position: relative; padding: 20px 22px; }
+    .tl-item::before {
+      content: ''; position: absolute; left: -31px; top: 24px; width: 12px; height: 12px;
+      border-radius: 50%; background: var(--gradient); box-shadow: 0 0 0 4px var(--bg);
+    }
+
+    /* Filter Pills */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-btn { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: transparent; cursor: pointer; font-size: 0.83rem; font-weight: 600; color: var(--text-muted); transition: var(--transition); }
+    .filter-btn.active, .filter-btn:hover { background: var(--gradient); color: #fff; border-color: transparent; }
+
+    /* Social pills */
+    .social-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+    .social-pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 12px; }
+    .social-pill:hover { transform: translateY(-2px); border-color: var(--accent-2); }
+
+    /* Scroll reveal */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .form-field { display: flex; flex-direction: column; gap: 6px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+    .form-field input, .form-field textarea, .form-field select {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 10px 12px; outline: none; transition: border-color var(--transition);
+    }
+    .form-field input:focus, .form-field textarea:focus, .form-field select:focus { border-color: var(--accent-2); }
+    .form-field textarea { min-height: 92px; resize: vertical; }
+    .check-row { flex-direction: row; align-items: center; gap: 10px; }
+    .check-row input { width: 17px; height: 17px; accent-color: var(--accent-2); }
+
+    /* Footer */
+    footer { padding: 36px 0; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.88rem; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+    /* ===========================
+       5. MODALS & ADMIN DASHBOARD
+       =========================== */
+    .overlay {
+      position: fixed; inset: 0; z-index: 1100; background: rgba(4, 7, 17, 0.78);
+      backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      width: min(560px, 100%); max-height: 90vh; overflow-y: auto; padding: 26px;
+      background: var(--surface-solid); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    }
+    .modal-xl { width: min(1160px, 100%); height: min(88vh, 860px); display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .preview-frame { width: 100%; height: 62vh; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; }
+    .preview-img { max-height: 62vh; margin: 0 auto; border-radius: var(--radius-sm); }
+
+    /* Admin Layout */
+    .admin-topbar {
+      padding: 16px 22px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .admin-body { flex: 1; display: grid; grid-template-columns: 230px 1fr; min-height: 0; }
+    .admin-sidebar {
+      border-right: 1px solid var(--border); padding: 14px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 4px; background: color-mix(in srgb, var(--bg) 50%, transparent);
+    }
+    .admin-tab {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 10px; border: 0; background: transparent;
+      cursor: pointer; text-align: left; font-size: 0.85rem; color: var(--text-muted);
+      transition: background var(--transition), color var(--transition);
+    }
+    .admin-tab:hover { background: var(--surface-hover); color: var(--text); }
+    .admin-tab.active { background: var(--gradient); color: #fff; font-weight: 600; }
+    .admin-main { padding: 20px 24px; overflow-y: auto; }
+    .admin-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .search-input { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px; font-size: 0.85rem; min-width: 200px; outline: none; }
+    .storage-bar { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { background: color-mix(in srgb, var(--bg) 60%, transparent); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+    tr:last-child td { border-bottom: 0; }
+    tr.is-hidden td { opacity: 0.55; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: nowrap; }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 1500;
+      background: var(--surface-solid); border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent-3); padding: 12px 18px; border-radius: 12px;
+      box-shadow: var(--shadow); font-size: 0.88rem; font-weight: 600;
+      transform: translateY(120px); opacity: 0; pointer-events: none;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    .empty-state { padding: 32px; text-align: center; color: var(--text-muted); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .hero-grid, .grid-3 { grid-template-columns: 1fr 1fr; }
+      .hero-grid { grid-template-columns: 1fr; text-align: center; }
+      .hero-sub, .hero-stats { margin-left: auto; margin-right: auto; }
+      .hero-actions { justify-content: center; }
+      .nav-links {
+        display: none; position: fixed; top: var(--nav-h); left: 0; right: 0;
+        flex-direction: column; align-items: stretch; padding: 16px;
+        background: var(--surface-solid); border-bottom: 1px solid var(--border);
+      }
+      .nav-links.open { display: flex; }
+      .menu-toggle { display: inline-flex; }
+      .admin-body { grid-template-columns: 1fr; }
+      .admin-sidebar { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+      .admin-tab { white-space: nowrap; }
+    }
+    @media (max-width: 680px) {
+      .grid-2, .grid-3, .form-grid { grid-template-columns: 1fr; }
+      section { padding: 64px 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scrollProgress"></div>
+  <div class="bg-canvas"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand"><span class="brand-dot"></span><span id="navBrand">Portfolio</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#about" data-sec="about">About</a></li>
+        <li><a href="#education" data-sec="education">Education</a></li>
+        <li><a href="#skills" data-sec="skills">Skills</a></li>
+        <li><a href="#projects" data-sec="projects">Projects</a></li>
+        <li><a href="#experience" data-sec="experience">Experience</a></li>
+        <li><a href="#certificates" data-sec="certificates">Certificates</a></li>
+        <li><a href="#achievements" data-sec="achievements">Achievements</a></li>
+        <li><a href="#courses" data-sec="courses">Courses</a></li>
+        <li><a href="#documents" data-sec="documents">CV & Docs</a></li>
+        <li><a href="#contact" data-sec="contact">Contact</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="btn btn-icon" id="themeToggle" title="Toggle Dark/Light Theme" aria-label="Toggle Theme">☀️</button>
+        <button class="btn btn-primary btn-sm" id="openAdminBtn">Admin</button>
+        <button class="btn btn-icon menu-toggle" id="menuToggle" aria-label="Toggle Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div class="reveal in">
+          <span class="badge" id="heroAvailability">Open for Opportunities</span>
+          <h1 class="hero-title">Hi, I'm <span class="grad-text" id="heroName">Muhammad Moeez</span></h1>
+          <p class="hero-sub" id="heroHeadline"></p>
+          <div class="hero-actions">
+            <a href="#projects" class="btn btn-primary" id="heroCta">View My Work</a>
+            <a href="#documents" class="btn">CV & Documents</a>
+            <a href="#contact" class="btn">Get in Touch</a>
+          </div>
+          <div class="hero-stats" id="heroStats"></div>
+        </div>
+        <div class="glass hero-avatar-card reveal in">
+          <div class="avatar-ring"><div class="avatar-inner" id="heroAvatar">MM</div></div>
+          <h2 class="card-title" id="cardName">Muhammad Moeez</h2>
+          <p class="card-meta" style="justify-content:center; margin-top:4px;" id="cardLocation"></p>
+          <p class="card-desc" style="margin-top:12px;" id="heroShortBio"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" data-sec="about">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><div class="section-label">01 / Personal Info</div><h2 class="section-title">About <span class="grad-text">Me</span></h2></div>
+        </div>
+        <div class="glass card reveal" id="aboutContent"></div>
+      </div>
+    </section>
+
+    <!-- Education -->
+    <section id="education" data-sec="education">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><div class="section-label">02 / Academic</div><h2 class="section-title">Edu<span class="grad-text">cation</span></h2></div>
+        </div>
+        <div class="timeline reveal" id="educationList"></div>
+      </div>
+    </section>
+
+    <!-- Skills -->
+    <section id="skills" data-sec="skills">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><div class="section-label">03 / Capabilities</div><h2 class="section-title">Technical <span class="grad-text">Skills</span></h2></div>
+        </div>
+        <div class="grid-2 reveal" id="skillsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="projects" data-sec="projects">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><div class="section-label">04 / Selected Work</div><h2 class="section-title">Featured <span class="grad-text">Projects</span></h2></div>
+          <div class="filters" id="projectFilters"></div>
+        </div>
+        <div class="grid-3 reveal" id="projectsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Experience -->
+    <section id="experience" data-sec="experience">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><div class="section-label">05 / Career</div><h2 class="section-title">Work <span class="grad-text">Experience</span></h2></div>
+        </div>
+        <div class="timeline reveal" id="experienceList"></div>
+      </div>
+    </section>
+
+    <!-- Certificates -->
+    <section id="certificates" data-sec="certificates">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><div class="section-label">06 / Credentials</div><h2 class="section-title">Certifi<span class="grad-text">cates</span></h2></div>
+        </div>
+        <div class="grid-3 reveal" id="certificatesGrid"></div>
+      </div>
+    </section>
+
+    <!-- Achievements -->
+    <section id="achievements" data-sec="achievements">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><div class="section-label">07 / Highlights</div><h2 class="section-title">Achieve<span class="grad-text">ments</span></h2></div>
+        </div>
+        <div class="grid-3 reveal" id="achievementsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Courses -->
+    <section id="courses" data-sec="courses">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><div class="section-label">08 / Learning</div><h2 class="section-title">Completed <span class="grad-text">Courses</span></h2></div>
+        </div>
+        <div class="grid-3 reveal" id="coursesGrid"></div>
+      </div>
+    </section>
+
+    <!-- Documents / CV -->
+    <section id="documents" data-sec="documents">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><div class="section-label">09 / Vault</div><h2 class="section-title">CV & <span class="grad-text">Documents</span></h2></div>
+        </div>
+        <div class="grid-3 reveal" id="documentsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Contact & Social Links -->
+    <section id="contact" data-sec="contact">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><div class="section-label">10 / Connect</div><h2 class="section-title">Get in <span class="grad-text">Touch</span></h2></div>
+        </div>
+        <div class="grid-2 reveal">
+          <div class="glass card">
+            <h3 class="card-title">Contact Details & Social Profiles</h3>
+            <p class="card-desc">Reach out directly or connect through any profile below. Messages submitted here are saved straight to your browser's Admin Inbox.</p>
+            <div id="contactMeta" style="display:grid; gap:8px; margin-top:8px;"></div>
+            <div class="social-grid" id="socialLinks"></div>
+          </div>
+          <form class="glass card" id="contactForm">
+            <h3 class="card-title">Send a Message</h3>
+            <div class="form-grid">
+              <div class="form-field"><label>Your Name</label><input name="name" required placeholder="Your name" /></div>
+              <div class="form-field"><label>Email</label><input name="email" type="email" required placeholder="you@example.com" /></div>
+              <div class="form-field full"><label>Subject</label><input name="subject" required placeholder="Project inquiry" /></div>
+              <div class="form-field full"><label>Message</label><textarea name="message" required placeholder="Write your message..."></textarea></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="align-self:flex-start;">Save Message</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span id="footerText"></span>
+      <span style="display:flex; gap:12px; align-items:center;">
+        <span class="badge badge-ok" id="autoSaveBadge">Auto-saved in browser</span>
+        <button class="btn btn-sm" id="footerAdminBtn">Admin Dashboard</button>
+      </span>
+    </div>
+  </footer>
+
+  <!-- Admin Login Modal -->
+  <div class="overlay" id="loginOverlay">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="card-title">Admin Dashboard Login</h3>
+        <button class="btn btn-icon btn-sm" data-close="loginOverlay">✕</button>
+      </div>
+      <p class="card-desc" style="margin-bottom:16px;">Default password: <code>admin123</code> (changeable inside <strong>Website_Settings</strong>). Client-side lock for local convenience—no backend server required.</p>
+      <form id="loginForm" style="display:grid; gap:14px;">
+        <div class="form-field"><label>Admin Password</label><input type="password" id="loginPassword" required autocomplete="current-password" /></div>
+        <button type="submit" class="btn btn-primary">Unlock Dashboard</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard Modal -->
+  <div class="overlay" id="adminOverlay">
+    <div class="modal modal-xl">
+      <div class="admin-topbar">
+        <div>
+          <strong style="font-size:1.08rem;">Portfolio CMS &mdash; <span class="grad-text">11 Data Tabs</span></strong>
+          <div class="storage-bar" id="storageStats"></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-sm" id="exportJsonBtn">Export JSON</button>
+          <label class="btn btn-sm" style="cursor:pointer;">Import JSON<input type="file" id="importJsonInput" accept=".json,application/json" hidden /></label>
+          <button class="btn btn-sm btn-danger" id="resetDataBtn">Reset Defaults</button>
+          <button class="btn btn-sm" id="logoutBtn">Lock</button>
+          <button class="btn btn-icon btn-sm" data-close="adminOverlay">✕</button>
+        </div>
+      </div>
+      <div class="admin-body">
+        <nav class="admin-sidebar" id="adminTabs"></nav>
+        <div class="admin-main" id="adminMain"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Record Add/Edit Modal -->
+  <div class="overlay" id="editorOverlay">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="card-title" id="editorTitle">Edit Record</h3>
+        <button class="btn btn-icon btn-sm" data-close="editorOverlay">✕</button>
+      </div>
+      <form id="editorForm" style="display:grid; gap:14px;"></form>
+    </div>
+  </div>
+
+  <!-- File Preview Modal -->
+  <div class="overlay" id="previewOverlay">
+    <div class="modal" style="width:min(860px, 100%);">
+      <div class="modal-head">
+        <h3 class="card-title" id="previewTitle">Document Preview</h3>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm btn-primary" id="previewDownloadBtn">Download</button>
+          <button class="btn btn-icon btn-sm" data-close="previewOverlay">✕</button>
+        </div>
+      </div>
+      <div id="previewBody"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================
+         1. CONSTANTS, HASHING, SAFETY & STORAGE KEYS
+         ========================================================= */
+      const STORAGE_KEY = 'portfolio_cms_11tabs_v1';
+      const AUTH_KEY = 'portfolio_admin_unlocked_v1';
+      const IDB_NAME = 'portfolio_files_db_v1';
+      const IDB_STORE = 'files';
+
+      const simpleHash = (str) => {
+        const s = 'pf_salt_v1::' + String(str);
+        let h1 = 0xdeadbeef ^ s.length, h2 = 0x41c6ce57 ^ s.length;
+        for (let i = 0; i < s.length; i++) {
+          const ch = s.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+      };
+
+      const uid = (prefix = 'id') => `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+
+      const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+
+      const safeUrl = (url) => {
+        const val = String(url ?? '').trim();
+        if (!val) return '';
+        if (/^(https?:|mailto:|#)/i.test(val)) return val;
+        return '';
+      };
+
+      const formatBytes = (bytes = 0) => {
+        if (!bytes) return '0 B';
+        const k = 1024, sizes = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.min(sizes.length - 1, Math.floor(Math.log(bytes) / Math.log(k)));
+        return `${(bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 1)} ${sizes[i]}`;
+      };
+
+      const toast = (msg) => {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      };
+
+      /* =========================================================
+         2. INDEXEDDB WRAPPER (FOR CV, CERTIFICATES, SCREENSHOTS)
+         ========================================================= */
+      const openFileDB = () => new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+
+      const idbPut = async (record) => {
+        const db = await openFileDB();
+        return new Promise((res, rej) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(record);
+          tx.oncomplete = () => { db.close(); res(); };
+          tx.onerror = () => { db.close(); rej(tx.error); };
+        });
+      };
+
+      const idbGet = async (id) => {
+        const db = await openFileDB();
+        return new Promise((res, rej) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(id);
+          req.onsuccess = () => { db.close(); res(req.result || null); };
+          req.onerror = () => { db.close(); rej(req.error); };
+        });
+      };
+
+      const idbDelete = async (id) => {
+        const db = await openFileDB();
+        return new Promise((res, rej) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).delete(id);
+          tx.oncomplete = () => { db.close(); res(); };
+          tx.onerror = () => { db.close(); rej(tx.error); };
+        });
+      };
+
+      const idbClear = async () => {
+        const db = await openFileDB();
+        return new Promise((res, rej) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).clear();
+          tx.oncomplete = () => { db.close(); res(); };
+          tx.onerror = () => { db.close(); rej(tx.error); };
+        });
+      };
+
+      const idbStats = async () => {
+        try {
+          const db = await openFileDB();
+          return new Promise((res) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).getAll();
+            req.onsuccess = () => {
+              const items = req.result || [];
+              const bytes = items.reduce((sum, x) => sum + (x.size || 0), 0);
+              db.close();
+              res({ count: items.length, bytes });
+            };
+            req.onerror = () => { db.close(); res({ count: 0, bytes: 0 }); };
+          });
+        } catch {
+          return { count: 0, bytes: 0 };
+        }
+      };
+
+      /* =========================================================
+         3. DEFAULT SEED DATA (ALL 11 TABS + INBOX)
+         ========================================================= */
+      const ALL_SECTIONS = [
+        'about', 'education', 'skills', 'projects', 'experience',
+        'certificates', 'achievements', 'courses', 'documents', 'contact'
+      ];
+
+      const createDefaultData = () => ({
+        Personal_Info: {
+          fullName: 'Muhammad Moeez',
+          headline: 'Full-Stack Web Developer building secure Node.js, Express & MySQL applications and clean responsive interfaces.',
+          shortBio: 'Focused on practical full-stack architecture, authentication workflows, and modern UI engineering.',
+          about: 'I build full-stack web applications using HTML5, CSS3, JavaScript, Tailwind CSS, Node.js, Express, and MySQL—with hands-on attention to authentication security (JWT, TOTP 2FA, and vulnerability checks). Update this bio anytime inside the Admin Dashboard; every change saves automatically in your browser.',
+          location: 'Lahore, Pakistan',
+          availability: 'Open to Collaborations & Projects',
+          email: 'contact@example.com',
+          phone: '',
+          heroCtaText: 'Explore Projects',
+          photoDataUrl: ''
+        },
+        Website_Settings: {
+          siteTitle: 'Muhammad Moeez — Portfolio',
+          theme: 'dark',
+          accent: 'aurora',
+          footerText: '© 2026 Muhammad Moeez. All portfolio data stored locally in your browser.',
+          adminPasswordHash: simpleHash('admin123'),
+          visibleSections: {
+            about: true, education: true, skills: true, projects: true,
+            experience: true, certificates: true, achievements: true,
+            courses: true, documents: true, contact: true
+          }
+        },
+        Education: [
+          {
+            id: uid('edu'),
+            degree: 'Update Degree / Program in Admin',
+            institution: 'Your University / Institute',
+            startYear: '2024',
+            endYear: 'Present',
+            score: '',
+            description: 'Add coursework such as Computer Networking, Software Requirement Engineering, and Databases via Admin -> Education.',
+            visible: true
+          }
+        ],
+        Skills: [
+          { id: uid('sk'), name: 'HTML5 / CSS3 / Tailwind CSS', category: 'Frontend', level: 92, visible: true },
+          { id: uid('sk'), name: 'JavaScript (ES6+)', category: 'Frontend', level: 88, visible: true },
+          { id: uid('sk'), name: 'Node.js & Express.js', category: 'Backend', level: 86, visible: true },
+          { id: uid('sk'), name: 'MySQL', category: 'Backend', level: 82, visible: true },
+          { id: uid('sk'), name: 'JWT & TOTP Authentication', category: 'Security & Tools', level: 84, visible: true },
+          { id: uid('sk'), name: 'Cisco Packet Tracer & Networking', category: 'Security & Tools', level: 80, visible: true }
+        ],
+        Projects: [
+          {
+            id: uid('pr'),
+            title: 'Ibraq Perfumes Storefront',
+            category: 'Full-Stack',
+            description: 'Full-stack e-commerce storefront and admin customizer built with Node.js, Express, MySQL, and Tailwind CSS, secured with administrator TOTP authenticator 2FA and JWT sessions.',
+            techStack: 'Node.js, Express, MySQL, Tailwind CSS, TOTP',
+            liveUrl: '',
+            repoUrl: '',
+            featured: true,
+            visible: true
+          },
+          {
+            id: uid('pr'),
+            title: 'Browser-Persisted Portfolio CMS',
+            category: 'Frontend',
+            description: 'Single-file responsive glassmorphism portfolio with 11 auto-saved data tabs, dark/light themes, JSON import/export, and IndexedDB file preview/download.',
+            techStack: 'HTML5, CSS3, JavaScript, localStorage, IndexedDB',
+            liveUrl: '',
+            repoUrl: '',
+            featured: true,
+            visible: true
+          }
+        ],
+        Experience: [
+          {
+            id: uid('exp'),
+            role: 'Full-Stack Web Developer (Projects)',
+            company: 'Independent Development',
+            period: '2026 – Present',
+            location: 'Lahore, Pakistan',
+            description: 'Designing, building, and locally testing full-stack web apps with authentication, admin dashboards, and database integration.',
+            visible: true
+          }
+        ],
+        Certificates: [
+          {
+            id: uid('cert'),
+            title: 'Add Your Certificate Title',
+            issuer: 'Issuing Organization',
+            date: '2026',
+            credentialId: '',
+            url: '',
+            visible: true
+          }
+        ],
+        Achievements: [
+          {
+            id: uid('ach'),
+            title: 'NUML Sports Gala',
+            organization: 'NUML',
+            date: 'February 2026',
+            description: 'Participated in the NUML Sports Gala.',
+            visible: true
+          }
+        ],
+        Courses: [
+          {
+            id: uid('crs'),
+            title: 'Computer Networking Topologies & Packet Tracer',
+            platform: 'Academic Coursework',
+            status: 'Completed',
+            date: 'September 2026',
+            visible: true
+          },
+          {
+            id: uid('crs'),
+            title: 'Software Requirement Engineering',
+            platform: 'Academic Coursework',
+            status: 'Completed',
+            date: 'September 2026',
+            visible: true
+          }
+        ],
+        Documents: [],
+        Social_Links: [
+          { id: uid('soc'), platform: 'GitHub', label: 'GitHub', url: 'https://github.com/', visible: true },
+          { id: uid('soc'), platform: 'LinkedIn', label: 'LinkedIn', url: 'https://www.linkedin.com/', visible: true }
+        ],
+        Messages: [],
+        updatedAt: new Date().toISOString()
+      });
+
+      /* =========================================================
+         4. STATE LOAD / AUTO-SAVE
+         ========================================================= */
+      let state = loadState();
+      let activeProjectFilter = 'All';
+      let activeAdminTab = 'Personal_Info';
+      let adminSearch = '';
+      let activePreviewUrl = null;
+      let activePreviewDoc = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            const seeded = createDefaultData();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
+            return seeded;
+          }
+          const parsed = JSON.parse(raw);
+          const def = createDefaultData();
+          return {
+            ...def,
+            ...parsed,
+            Personal_Info: { ...def.Personal_Info, ...(parsed.Personal_Info || {}) },
+            Website_Settings: {
+              ...def.Website_Settings,
+              ...(parsed.Website_Settings || {}),
+              visibleSections: { ...def.Website_Settings.visibleSections, ...(parsed.Website_Settings?.visibleSections || {}) }
+            }
+          };
+        } catch {
+          return createDefaultData();
+        }
+      }
+
+      function saveState(message = 'Saved automatically in browser') {
+        state.updatedAt = new Date().toISOString();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const badge = document.getElementById('autoSaveBadge');
+          if (badge) badge.textContent = `Auto-saved • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+          if (message) toast(message);
+        } catch (err) {
+          toast('Storage limit reached! Try exporting JSON or using smaller images.');
+          console.error(err);
+        }
+      }
+
+      /* =========================================================
+         5. PUBLIC PORTFOLIO RENDERER
+         ========================================================= */
+      function applyThemeAndMeta() {
+        const ws = state.Website_Settings;
+        document.documentElement.setAttribute('data-theme', ws.theme || 'dark');
+        document.documentElement.setAttribute('data-accent', ws.accent || 'aurora');
+        document.title = ws.siteTitle || `${state.Personal_Info.fullName} — Portfolio`;
+        document.getElementById('themeToggle').textContent = ws.theme === 'light' ? '🌙' : '☀️';
+        document.getElementById('navBrand').textContent = state.Personal_Info.fullName.split(' ')[0] || 'Portfolio';
+        document.getElementById('footerText').textContent = ws.footerText || '';
+
+        ALL_SECTIONS.forEach((sec) => {
+          const on = ws.visibleSections[sec] !== false;
+          document.querySelectorAll(`[data-sec="${sec}"]`).forEach((el) => {
+            el.style.display = on ? '' : 'none';
+          });
+        });
+      }
+
+      function initials(name) {
+        return String(name || 'P').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || 'P';
+      }
+
+      function renderHeroAndAbout() {
+        const pi = state.Personal_Info;
+        document.getElementById('heroAvailability').textContent = pi.availability || 'Portfolio';
+        document.getElementById('heroName').textContent = pi.fullName || 'Your Name';
+        document.getElementById('cardName').textContent = pi.fullName || 'Your Name';
+        document.getElementById('heroHeadline').textContent = pi.headline || '';
+        document.getElementById('heroShortBio').textContent = pi.shortBio || '';
+        document.getElementById('cardLocation').textContent = pi.location ? `📍 ${pi.location}` : '';
+        document.getElementById('heroCta').textContent = pi.heroCtaText || 'View My Work';
+
+        const avatarEl = document.getElementById('heroAvatar');
+        if (pi.photoDataUrl) {
+          avatarEl.innerHTML = `<img src="${esc(pi.photoDataUrl)}" alt="${esc(pi.fullName)}" />`;
+        } else {
+          avatarEl.textContent = initials(pi.fullName);
+        }
+
+        const vis = (k) => (state[k] || []).filter((x) => x.visible !== false).length;
+        document.getElementById('heroStats').innerHTML = `
+          <div class="glass stat-card"><div class="stat-val grad-text">${vis('Projects')}</div><div class="stat-lbl">Projects</div></div>
+          <div class="glass stat-card"><div class="stat-val grad-text">${vis('Skills')}</div><div class="stat-lbl">Skills</div></div>
+          <div class="glass stat-card"><div class="stat-val grad-text">${vis('Documents')}</div><div class="stat-lbl">Files Stored</div></div>
+        `;
+
+        document.getElementById('aboutContent').innerHTML = `
+          <p style="font-size:1.03rem; line-height:1.75; color:var(--text);">${esc(pi.about)}</p>
+          <div class="card-meta" style="margin-top:8px;">
+            ${pi.location ? `<span class="badge">📍 ${esc(pi.location)}</span>` : ''}
+            ${pi.email ? `<span class="badge">✉️ ${esc(pi.email)}</span>` : ''}
+            ${pi.availability ? `<span class="badge badge-ok">● ${esc(pi.availability)}</span>` : ''}
+          </div>
+        `;
+      }
+
+      function renderEducation() {
+        const items = state.Education.filter((x) => x.visible !== false);
+        const el = document.getElementById('educationList');
+        el.innerHTML = items.length ? items.map((e) => `
+          <div class="glass tl-item">
+            <div class="card-meta" style="justify-content:space-between;">
+              <strong style="font-size:1.08rem; color:var(--text);">${esc(e.degree)}</strong>
+              <span class="badge">${esc(e.startYear)} – ${esc(e.endYear)}</span>
+            </div>
+            <div style="color:var(--accent-3); font-weight:600; font-size:0.9rem; margin:4px 0;">${esc(e.institution)}${e.score ? ` • ${esc(e.score)}` : ''}</div>
+            ${e.description ? `<p class="card-desc">${esc(e.description)}</p>` : ''}
+          </div>
+        `).join('') : `<div class="empty-state">No education entries visible yet. Add one in Admin → Education.</div>`;
+      }
+
+      function renderSkills() {
+        const items = state.Skills.filter((x) => x.visible !== false);
+        const el = document.getElementById('skillsGrid');
+        if (!items.length) {
+          el.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No skills added yet.</div>`;
+          return;
+        }
+        const groups = {};
+        items.forEach((s) => {
+          const cat = s.category || 'General';
+          (groups[cat] = groups[cat] || []).push(s);
+        });
+        el.innerHTML = Object.entries(groups).map(([cat, list]) => `
+          <div class="glass card">
+            <h3 class="card-title grad-text">${esc(cat)}</h3>
+            <div style="margin-top:6px;">
+              ${list.map((s) => {
+                const lvl = Math.max(0, Math.min(100, Number(s.level) || 0));
+                return `
+                  <div class="skill-row">
+                    <div class="skill-top"><span>${esc(s.name)}</span><span style="color:var(--text-muted);">${lvl}%</span></div>
+                    <div class="skill-track"><div class="skill-fill" data-width="${lvl}%"></div></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+        requestAnimationFrame(() => {
+          el.querySelectorAll('.skill-fill').forEach((bar) => { bar.style.width = bar.dataset.width; });
+        });
+      }
+
+      function renderProjects() {
+        const items = state.Projects.filter((x) => x.visible !== false);
+        const cats = ['All', ...new Set(items.map((p) => p.category).filter(Boolean))];
+        if (!cats.includes(activeProjectFilter)) activeProjectFilter = 'All';
+
+        document.getElementById('projectFilters').innerHTML = cats.map((c) => `
+          <button class="filter-btn ${c === activeProjectFilter ? 'active' : ''}" data-filter="${esc(c)}">${esc(c)}</button>
+        `).join('');
+
+        const shown = activeProjectFilter === 'All' ? items : items.filter((p) => p.category === activeProjectFilter);
+        const el = document.getElementById('projectsGrid');
+        el.innerHTML = shown.length ? shown.map((p) => {
+          const live = safeUrl(p.liveUrl), repo = safeUrl(p.repoUrl);
+          const tags = (p.techStack || '').split(',').map((t) => t.trim()).filter(Boolean);
+          return `
+            <article class="glass card">
+              <div class="card-meta" style="justify-content:space-between;">
+                <span class="badge">${esc(p.category || 'Project')}</span>
+                ${p.featured ? `<span class="badge badge-ok">Featured</span>` : ''}
+              </div>
+              <h3 class="card-title">${esc(p.title)}</h3>
+              <p class="card-desc">${esc(p.description)}</p>
+              ${tags.length ? `<div class="tags">${tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
+              ${(live || repo) ? `
+                <div style="display:flex; gap:8px; margin-top:10px;">
+                  ${live ? `<a class="btn btn-sm btn-primary" href="${esc(live)}" target="_blank" rel="noopener noreferrer">Live Demo</a>` : ''}
+                  ${repo ? `<a class="btn btn-sm" href="${esc(repo)}" target="_blank" rel="noopener noreferrer">Source Code</a>` : ''}
+                </div>` : ''}
+            </article>
+          `;
+        }).join('') : `<div class="empty-state" style="grid-column:1/-1;">No projects match this filter.</div>`;
+      }
+
+      function renderExperience() {
+        const items = state.Experience.filter((x) => x.visible !== false);
+        const el = document.getElementById('experienceList');
+        el.innerHTML = items.length ? items.map((e) => `
+          <div class="glass tl-item">
+            <div class="card-meta" style="justify-content:space-between;">
+              <strong style="font-size:1.08rem; color:var(--text);">${esc(e.role)}</strong>
+              <span class="badge">${esc(e.period)}</span>
+            </div>
+            <div style="color:var(--accent-3); font-weight:600; font-size:0.9rem; margin:4px 0;">${esc(e.company)}${e.location ? ` • ${esc(e.location)}` : ''}</div>
+            ${e.description ? `<p class="card-desc">${esc(e.description)}</p>` : ''}
+          </div>
+        `).join('') : `<div class="empty-state">No experience entries added yet.</div>`;
+      }
+
+      function renderCertificates() {
+        const items = state.Certificates.filter((x) => x.visible !== false);
+        const el = document.getElementById('certificatesGrid');
+        el.innerHTML = items.length ? items.map((c) => {
+          const href = safeUrl(c.url);
+          return `
+            <div class="glass card">
+              <div class="card-meta" style="justify-content:space-between;">
+                <span class="badge">${esc(c.date || 'Certificate')}</span>
+                ${c.credentialId ? `<span class="tag">${esc(c.credentialId)}</span>` : ''}
+              </div>
+              <h3 class="card-title">${esc(c.title)}</h3>
+              <p class="card-desc">${esc(c.issuer)}</p>
+              ${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="align-self:flex-start; margin-top:auto;">Verify Credential</a>` : ''}
+            </div>
+          `;
+        }).join('') : `<div class="empty-state" style="grid-column:1/-1;">No certificates added yet.</div>`;
+      }
+
+      function renderAchievements() {
+        const items = state.Achievements.filter((x) => x.visible !== false);
+        const el = document.getElementById('achievementsGrid');
+        el.innerHTML = items.length ? items.map((a) => `
+          <div class="glass card">
+            <div class="card-meta"><span class="badge badge-ok">★ ${esc(a.date || 'Highlight')}</span></div>
+            <h3 class="card-title">${esc(a.title)}</h3>
+            <div style="color:var(--accent-3); font-size:0.86rem; font-weight:600;">${esc(a.organization)}</div>
+            <p class="card-desc">${esc(a.description)}</p>
+          </div>
+        `).join('') : `<div class="empty-state" style="grid-column:1/-1;">No achievements added yet.</div>`;
+      }
+
+      function renderCourses() {
+        const items = state.Courses.filter((x) => x.visible !== false);
+        const el = document.getElementById('coursesGrid');
+        el.innerHTML = items.length ? items.map((c) => `
+          <div class="glass card">
+            <div class="card-meta" style="justify-content:space-between;">
+              <span class="badge ${c.status === 'Completed' ? 'badge-ok' : 'badge-warn'}">${esc(c.status || 'Completed')}</span>
+              <span>${esc(c.date || '')}</span>
+            </div>
+            <h3 class="card-title">${esc(c.title)}</h3>
+            <p class="card-desc">${esc(c.platform)}</p>
+          </div>
+        `).join('') : `<div class="empty-state" style="grid-column:1/-1;">No courses added yet.</div>`;
+      }
+
+      function renderDocuments() {
+        const items = state.Documents.filter((x) => x.visible !== false);
+        const el = document.getElementById('documentsGrid');
+        el.innerHTML = items.length ? items.map((d) => `
+          <div class="glass card">
+            <div class="card-meta" style="justify-content:space-between;">
+              <span class="badge">${esc(d.category || 'Document')}</span>
+              <span>${formatBytes(d.size)}</span>
+            </div>
+            <h3 class="card-title">${esc(d.title)}</h3>
+            <p class="card-desc" style="font-family:var(--font-mono); font-size:0.78rem; word-break:break-word;">${esc(d.fileName || 'No file attached')}</p>
+            <div style="display:flex; gap:8px; margin-top:auto;">
+              <button class="btn btn-sm btn-primary" data-preview-doc="${esc(d.id)}">Preview</button>
+              <button class="btn btn-sm" data-download-doc="${esc(d.id)}">Download</button>
+            </div>
+          </div>
+        `).join('') : `<div class="empty-state" style="grid-column:1/-1;">Upload your CV, certificates, or project screenshots inside <strong>Admin → Documents</strong>. Files are saved automatically in your browser (IndexedDB).</div>`;
+      }
+
+      function renderContact() {
+        const pi = state.Personal_Info;
+        document.getElementById('contactMeta').innerHTML = `
+          ${pi.email ? `<div><strong>Email:</strong> <a class="grad-text" href="mailto:${esc(pi.email)}">${esc(pi.email)}</a></div>` : ''}
+          ${pi.phone ? `<div><strong>Phone:</strong> ${esc(pi.phone)}</div>` : ''}
+          ${pi.location ? `<div><strong>Location:</strong> ${esc(pi.location)}</div>` : ''}
+        `;
+        const links = state.Social_Links.filter((x) => x.visible !== false && safeUrl(x.url));
+        document.getElementById('socialLinks').innerHTML = links.map((s) => `
+          <a class="glass social-pill" href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer">
+            <strong>${esc(s.label || s.platform)}</strong> <span style="color:var(--text-muted);">↗</span>
+          </a>
+        `).join('');
+      }
+
+      function renderPublic() {
+        applyThemeAndMeta();
+        renderHeroAndAbout();
+        renderEducation();
+        renderSkills();
+        renderProjects();
+        renderExperience();
+        renderCertificates();
+        renderAchievements();
+        renderCourses();
+        renderDocuments();
+        renderContact();
+        observeReveals();
+      }
+
+      /* =========================================================
+         6. DOCUMENT PREVIEW & DOWNLOAD (INDEXEDDB)
+         ========================================================= */
+      async function downloadDoc(id) {
+        const meta = state.Documents.find((d) => d.id === id);
+        if (!meta) return;
+        try {
+          const rec = await idbGet(id);
+          if (!rec || !rec.blob) return toast('File data not found in browser storage.');
+          const url = URL.createObjectURL(rec.blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = rec.name || meta.fileName || 'download';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch {
+          toast('Unable to read file from browser storage.');
+        }
+      }
+
+      async function previewDoc(id) {
+        const meta = state.Documents.find((d) => d.id === id);
+        if (!meta) return;
+        try {
+          const rec = await idbGet(id);
+          if (!rec || !rec.blob) return toast('No file attached yet. Upload one via Admin → Documents.');
+          if (activePreviewUrl) URL.revokeObjectURL(activePreviewUrl);
+          activePreviewUrl = URL.createObjectURL(rec.blob);
+          activePreviewDoc = id;
+          document.getElementById('previewTitle').textContent = `${meta.title} (${meta.fileName})`;
+          const body = document.getElementById('previewBody');
+          const mime = rec.type || meta.mimeType || '';
+          if (mime.startsWith('image/')) {
+            body.innerHTML = `<img src="${activePreviewUrl}" class="preview-img" alt="${esc(meta.title)}" />`;
+          } else if (mime === 'application/pdf' || mime.startsWith('text/')) {
+            body.innerHTML = `<iframe src="${activePreviewUrl}" class="preview-frame" title="${esc(meta.title)}"></iframe>`;
+          } else {
+            body.innerHTML = `<div class="empty-state">Preview unavailable for <code>${esc(mime || 'binary file')}</code>. Click <strong>Download</strong> to open it.</div>`;
+          }
+          openOverlay('previewOverlay');
+        } catch {
+          toast('Could not preview file.');
+        }
+      }
+
+      /* =========================================================
+         7. ADMIN CMS: ALL 11 TABS + INBOX
+         ========================================================= */
+      const SCHEMAS = {
+        Education: {
+          label: 'Education',
+          summary: ['degree', 'institution', 'endYear'],
+          fields: [
+            { name: 'degree', label: 'Degree / Program', required: true },
+            { name: 'institution', label: 'Institution', required: true },
+            { name: 'startYear', label: 'Start Year', placeholder: '2024' },
+            { name: 'endYear', label: 'End Year', placeholder: '2028 or Present' },
+            { name: 'score', label: 'CGPA / Grade (optional)' },
+            { name: 'description', label: 'Description', type: 'textarea', full: true },
+            { name: 'visible', label: 'Visible on website', type: 'checkbox', default: true }
+          ]
+        },
+        Skills: {
+          label: 'Skills',
+          summary: ['name', 'category', 'level'],
+          fields: [
+            { name: 'name', label: 'Skill Name', required: true },
+            { name: 'category', label: 'Category', required: true, placeholder: 'Frontend, Backend, Tools' },
+            { name: 'level', label: 'Proficiency (0–100)', type: 'number', min: 0, max: 100, default: 80, required: true },
+            { name: 'visible', label: 'Visible on website', type: 'checkbox', default: true }
+          ]
+        },
+        Certificates: {
+          label: 'Certificates',
+          summary: ['title', 'issuer', 'date'],
+          fields: [
+            { name: 'title', label: 'Certificate Title', required: true },
+            { name: 'issuer', label: 'Issuer', required: true },
+            { name: 'date', label: 'Date / Year', placeholder: '2026' },
+            { name: 'credentialId', label: 'Credential ID (optional)' },
+            { name: 'url', label: 'Verification URL (optional)', type: 'url', full: true },
+            { name: 'visible', label: 'Visible on website', type: 'checkbox', default: true }
+          ]
+        },
+        Projects: {
+          label: 'Projects',
+          summary: ['title', 'category', 'featured'],
+          fields: [
+            { name: 'title', label: 'Project Title', required: true },
+            { name: 'category', label: 'Category', placeholder: 'Full-Stack, Frontend, Security' },
+            { name: 'techStack', label: 'Tech Stack (comma separated)', full: true, placeholder: 'Node.js, Express, MySQL' },
+            { name: 'liveUrl', label: 'Live Demo URL (optional)', type: 'url' },
+            { name: 'repoUrl', label: 'Repository URL (optional)', type: 'url' },
+            { name: 'description', label: 'Description', type: 'textarea', full: true, required: true },
+            { name: 'featured', label: 'Mark as Featured', type: 'checkbox', default: false },
+            { name: 'visible', label: 'Visible on website', type: 'checkbox', default: true }
+          ]
+        },
+        Achievements: {
+          label: 'Achievements',
+          summary: ['title', 'organization', 'date'],
+          fields: [
+            { name: 'title', label: 'Achievement Title', required: true },
+            { name: 'organization', label: 'Organization / Event', required: true },
+            { name: 'date', label: 'Date', placeholder: 'February 2026' },
+            { name: 'description', label: 'Description', type: 'textarea', full: true },
+            { name: 'visible', label: 'Visible on website', type: 'checkbox', default: true }
+          ]
+        },
+        Experience: {
+          label: 'Experience',
+          summary: ['role', 'company', 'period'],
+          fields: [
+            { name: 'role', label: 'Role / Position', required: true },
+            { name: 'company', label: 'Company / Team', required: true },
+            { name: 'period', label: 'Period', placeholder: '2026 – Present' },
+            { name: 'location', label: 'Location', placeholder: 'Lahore, Pakistan' },
+            { name: 'description', label: 'Description', type: 'textarea', full: true },
+            { name: 'visible', label: 'Visible on website', type: 'checkbox', default: true }
+          ]
+        },
+        Courses: {
+          label: 'Courses',
+          summary: ['title', 'platform', 'status'],
+          fields: [
+            { name: 'title', label: 'Course Title', required: true },
+            { name: 'platform', label: 'Platform / Institution', required: true },
+            { name: 'status', label: 'Status', type: 'select', options: ['Completed', 'In Progress'], default: 'Completed' },
+            { name: 'date', label: 'Date / Term', placeholder: '2026' },
+            { name: 'visible', label: 'Visible on website', type: 'checkbox', default: true }
+          ]
+        },
+        Documents: {
+          label: 'Documents',
+          summary: ['title', 'category', 'fileName'],
+          isDoc: true,
+          fields: [
+            { name: 'title', label: 'Document Title', required: true, placeholder: 'Updated CV 2026' },
+            { name: 'category', label: 'Category', type: 'select', options: ['CV / Resume', 'Certificate', 'Screenshot', 'Report', 'Other'], default: 'CV / Resume' },
+            { name: 'date', label: 'Date', placeholder: 'December 2026' },
+            { name: 'file', label: 'Upload File (PDF, PNG, JPG, TXT, etc.)', type: 'file', full: true },
+            { name: 'visible', label: 'Visible on website', type: 'checkbox', default: true }
+          ]
+        },
+        Social_Links: {
+          label: 'Social_Links',
+          summary: ['platform', 'label', 'url'],
+          fields: [
+            { name: 'platform', label: 'Platform', required: true, placeholder: 'GitHub, LinkedIn, X' },
+            { name: 'label', label: 'Button Label', required: true },
+            { name: 'url', label: 'Profile URL', type: 'url', required: true, full: true },
+            { name: 'visible', label: 'Visible on website', type: 'checkbox', default: true }
+          ]
+        }
+      };
+
+      const TAB_ORDER = [
+        'Personal_Info', 'Education', 'Skills', 'Certificates', 'Projects',
+        'Achievements', 'Experience', 'Courses', 'Documents', 'Social_Links',
+        'Website_Settings', 'Messages'
+      ];
+
+      async function updateStorageStats() {
+        const lsBytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size;
+        const idb = await idbStats();
+        document.getElementById('storageStats').innerHTML = `
+          <span>localStorage: <strong>${formatBytes(lsBytes)}</strong></span>
+          <span>•</span>
+          <span>IndexedDB files: <strong>${idb.count} (${formatBytes(idb.bytes)})</strong></span>
+        `;
+      }
+
+      function renderAdminSidebar() {
+        document.getElementById('adminTabs').innerHTML = TAB_ORDER.map((tab) => {
+          const count = Array.isArray(state[tab]) ? state[tab].length : '';
+          return `
+            <button class="admin-tab ${tab === activeAdminTab ? 'active' : ''}" data-admin-tab="${tab}">
+              <span>${tab}</span>
+              ${count !== '' ? `<span style="opacity:0.75; font-size:0.75rem;">${count}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderAdmin() {
+        renderAdminSidebar();
+        updateStorageStats();
+        const main = document.getElementById('adminMain');
+
+        if (activeAdminTab === 'Personal_Info') {
+          const pi = state.Personal_Info;
+          main.innerHTML = `
+            <div class="admin-toolbar"><h3 class="card-title">Personal_Info</h3></div>
+            <form id="personalInfoForm" class="form-grid">
+              <div class="form-field"><label>Full Name</label><input name="fullName" value="${esc(pi.fullName)}" required /></div>
+              <div class="form-field"><label>Location</label><input name="location" value="${esc(pi.location)}" /></div>
+              <div class="form-field"><label>Availability Badge</label><input name="availability" value="${esc(pi.availability)}" /></div>
+              <div class="form-field"><label>Hero CTA Button</label><input name="heroCtaText" value="${esc(pi.heroCtaText)}" /></div>
+              <div class="form-field"><label>Email</label><input name="email" type="email" value="${esc(pi.email)}" /></div>
+              <div class="form-field"><label>Phone (optional)</label><input name="phone" value="${esc(pi.phone)}" /></div>
+              <div class="form-field full"><label>Headline</label><input name="headline" value="${esc(pi.headline)}" /></div>
+              <div class="form-field full"><label>Short Bio (Card)</label><input name="shortBio" value="${esc(pi.shortBio)}" /></div>
+              <div class="form-field full"><label>Full About Text</label><textarea name="about">${esc(pi.about)}</textarea></div>
+              <div class="form-field full">
+                <label>Profile Photo (auto-resized & saved in browser)</label>
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                  <input type="file" id="avatarUpload" accept="image/*" />
+                  ${pi.photoDataUrl ? `<button type="button" class="btn btn-sm btn-danger" id="clearAvatarBtn">Remove Photo</button>` : ''}
+                </div>
+              </div>
+              <div class="form-field full"><button type="submit" class="btn btn-primary" style="justify-self:start;">Save Personal_Info</button></div>
+            </form>
+          `;
+          bindPersonalInfoForm();
+          return;
+        }
+
+        if (activeAdminTab === 'Website_Settings') {
+          const ws = state.Website_Settings;
+          main.innerHTML = `
+            <div class="admin-toolbar"><h3 class="card-title">Website_Settings</h3></div>
+            <form id="settingsForm" class="form-grid">
+              <div class="form-field full"><label>Site Title (Browser Tab)</label><input name="siteTitle" value="${esc(ws.siteTitle)}" required /></div>
+              <div class="form-field">
+                <label>Default Theme</label>
+                <select name="theme">
+                  <option value="dark" ${ws.theme === 'dark' ? 'selected' : ''}>Dark Mode</option>
+                  <option value="light" ${ws.theme === 'light' ? 'selected' : ''}>Light Mode</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Gradient Preset</label>
+                <select name="accent">
+                  <option value="aurora" ${ws.accent === 'aurora' ? 'selected' : ''}>Aurora (Purple / Blue / Cyan)</option>
+                  <option value="ocean" ${ws.accent === 'ocean' ? 'selected' : ''}>Ocean (Blue / Cyan / Emerald)</option>
+                  <option value="sunset" ${ws.accent === 'sunset' ? 'selected' : ''}>Sunset (Violet / Pink / Orange)</option>
+                </select>
+              </div>
+              <div class="form-field full"><label>Footer Text</label><input name="footerText" value="${esc(ws.footerText)}" /></div>
+              <div class="form-field full"><label>Change Admin Password (leave blank to keep current)</label><input name="newPassword" type="password" placeholder="New password..." autocomplete="new-password" /></div>
+              <div class="form-field full">
+                <label>Visible Website Sections</label>
+                <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:8px; margin-top:4px;">
+                  ${ALL_SECTIONS.map((s) => `
+                    <label class="badge" style="cursor:pointer; justify-content:flex-start;">
+                      <input type="checkbox" name="sec_${s}" ${ws.visibleSections[s] !== false ? 'checked' : ''} style="accent-color:var(--accent-2);" />
+                      <span style="text-transform:capitalize;">${s}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="form-field full"><button type="submit" class="btn btn-primary" style="justify-self:start;">Save Website_Settings</button></div>
+            </form>
+          `;
+          bindSettingsForm();
+          return;
+        }
+
+        if (activeAdminTab === 'Messages') {
+          const msgs = state.Messages || [];
+          main.innerHTML = `
+            <div class="admin-toolbar"><h3 class="card-title">Contact Inbox (${msgs.length})</h3></div>
+            ${msgs.length ? msgs.map((m) => `
+              <div class="glass card" style="margin-bottom:12px; padding:16px;">
+                <div class="card-meta" style="justify-content:space-between;">
+                  <strong style="color:var(--text);">${esc(m.subject)}</strong>
+                  <button class="btn btn-sm btn-danger" data-del-msg="${esc(m.id)}">Delete</button>
+                </div>
+                <div class="card-meta">${esc(m.name)} (${esc(m.email)}) • ${esc(new Date(m.createdAt).toLocaleString())}</div>
+                <p class="card-desc">${esc(m.message)}</p>
+              </div>
+            `).join('') : `<div class="empty-state">No contact messages yet. Submissions from the Contact form save here automatically.</div>`}
+          `;
+          return;
+        }
+
+        // Standard list tabs (9 tabs)
+        const schema = SCHEMAS[activeAdminTab];
+        const q = adminSearch.trim().toLowerCase();
+        const rows = (state[activeAdminTab] || []).filter((item) =>
+          !q || JSON.stringify(item).toLowerCase().includes(q)
+        );
+
+        main.innerHTML = `
+          <div class="admin-toolbar">
+            <h3 class="card-title">${schema.label} (${rows.length})</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input class="search-input" id="adminSearchInput" placeholder="Search ${schema.label}..." value="${esc(adminSearch)}" />
+              <button class="btn btn-sm btn-primary" id="addRecordBtn">+ Add Record</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  ${schema.summary.map((col) => `<th>${esc(col)}</th>`).join('')}
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.length ? rows.map((r) => `
+                  <tr class="${r.visible === false ? 'is-hidden' : ''}">
+                    ${schema.summary.map((col) => `<td>${esc(typeof r[col] === 'boolean' ? (r[col] ? 'Yes' : 'No') : (r[col] ?? '—'))}</td>`).join('')}
+                    <td><button class="btn btn-sm ${r.visible === false ? '' : 'badge-ok'}" data-toggle="${esc(r.id)}">${r.visible === false ? 'Hidden' : 'Visible'}</button></td>
+                    <td>
+                      <div class="row-actions">
+                        ${schema.isDoc ? `<button class="btn btn-sm" data-preview-doc="${esc(r.id)}">View</button>` : ''}
+                        <button class="btn btn-sm" data-edit="${esc(r.id)}">Edit</button>
+                        <button class="btn btn-sm btn-danger" data-del="${esc(r.id)}">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                `).join('') : `<tr><td colspan="${schema.summary.length + 2}" style="text-align:center; color:var(--text-muted); padding:24px;">No matching records.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        `;
+        document.getElementById('adminSearchInput')?.addEventListener('input', (e) => {
+          adminSearch = e.target.value;
+          const pos = e.target.selectionStart;
+          renderAdmin();
+          const inp = document.getElementById('adminSearchInput');
+          if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+        });
+        document.getElementById('addRecordBtn')?.addEventListener('click', () => openRecordEditor(activeAdminTab, null));
+      }
+
+      function bindPersonalInfoForm() {
+        document.getElementById('personalInfoForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          ['fullName', 'location', 'availability', 'heroCtaText', 'email', 'phone', 'headline', 'shortBio', 'about'].forEach((k) => {
+            state.Personal_Info[k] = String(fd.get(k) || '').trim();
+          });
+          saveState('Personal_Info saved!');
+          renderPublic();
+          renderAdmin();
+        });
+        document.getElementById('avatarUpload').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const size = 360;
+              const canvas = document.createElement('canvas');
+              const ratio = Math.min(size / img.width, size / img.height, 1);
+              canvas.width = Math.round(img.width * ratio);
+              canvas.height = Math.round(img.height * ratio);
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              state.Personal_Info.photoDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+              saveState('Profile photo updated!');
+              renderPublic();
+              renderAdmin();
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+        document.getElementById('clearAvatarBtn')?.addEventListener('click', () => {
+          state.Personal_Info.photoDataUrl = '';
+          saveState('Profile photo removed.');
+          renderPublic();
+          renderAdmin();
+        });
+      }
+
+      function bindSettingsForm() {
+        document.getElementById('settingsForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const ws = state.Website_Settings;
+          ws.siteTitle = String(fd.get('siteTitle') || '').trim();
+          ws.theme = fd.get('theme') === 'light' ? 'light' : 'dark';
+          ws.accent = ['aurora', 'ocean', 'sunset'].includes(fd.get('accent')) ? fd.get('accent') : 'aurora';
+          ws.footerText = String(fd.get('footerText') || '').trim();
+          const np = String(fd.get('newPassword') || '');
+          if (np.trim()) ws.adminPasswordHash = simpleHash(np.trim());
+          ALL_SECTIONS.forEach((s) => { ws.visibleSections[s] = fd.get(`sec_${s}`) === 'on'; });
+          saveState(np.trim() ? 'Settings & password updated!' : 'Website_Settings saved!');
+          renderPublic();
+          renderAdmin();
+        });
+      }
+
+      function openRecordEditor(tab, recordId) {
+        const schema = SCHEMAS[tab];
+        const existing = recordId ? state[tab].find((r) => r.id === recordId) : null;
+        document.getElementById('editorTitle').textContent = `${existing ? 'Edit' : 'Add'} ${schema.label} Record`;
+        const form = document.getElementById('editorForm');
+
+        form.innerHTML = `<div class="form-grid">` + schema.fields.map((f) => {
+          const val = existing ? existing[f.name] : (f.default ?? '');
+          const cls = `form-field ${f.full ? 'full' : ''} ${f.type === 'checkbox' ? 'check-row' : ''}`;
+          if (f.type === 'checkbox') {
+            return `<div class="${cls}"><input type="checkbox" id="f_${f.name}" name="${f.name}" ${val ? 'checked' : ''} /><label for="f_${f.name}" style="color:var(--text);">${esc(f.label)}</label></div>`;
+          }
+          if (f.type === 'textarea') {
+            return `<div class="${cls}"><label>${esc(f.label)}</label><textarea name="${f.name}" ${f.required ? 'required' : ''} placeholder="${esc(f.placeholder || '')}">${esc(val)}</textarea></div>`;
+          }
+          if (f.type === 'select') {
+            return `<div class="${cls}"><label>${esc(f.label)}</label><select name="${f.name}">${f.options.map((o) => `<option value="${esc(o)}" ${val === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>`;
+          }
+          if (f.type === 'file') {
+            return `<div class="${cls}"><label>${esc(f.label)}${existing?.fileName ? ` (current: ${esc(existing.fileName)})` : ''}</label><input type="file" name="${f.name}" ${!existing ? 'required' : ''} /></div>`;
+          }
+          return `<div class="${cls}"><label>${esc(f.label)}</label><input type="${f.type || 'text'}" name="${f.name}" value="${esc(val)}" ${f.required ? 'required' : ''} ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null ? `max="${f.max}"` : ''} placeholder="${esc(f.placeholder || '')}" /></div>`;
+        }).join('') + `</div>
+          <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:6px;">
+            <button type="button" class="btn" data-close="editorOverlay">Cancel</button>
+            <button type="submit" class="btn btn-primary">${existing ? 'Save Changes' : 'Add Record'}</button>
+          </div>`;
+
+        form.onsubmit = async (e) => {
+          e.preventDefault();
+          const fd = new FormData(form);
+          const id = existing ? existing.id : uid(tab.slice(0, 3).toLowerCase());
+          const obj = existing ? { ...existing } : { id };
+
+          for (const f of schema.fields) {
+            if (f.type === 'checkbox') obj[f.name] = fd.get(f.name) === 'on';
+            else if (f.type === 'number') obj[f.name] = Number(fd.get(f.name) || 0);
+            else if (f.type === 'file') {
+              const file = form.querySelector(`[name="${f.name}"]`)?.files?.[0];
+              if (file) {
+                try {
+                  await idbPut({ id, blob: file, name: file.name, type: file.type, size: file.size });
+                  obj.fileName = file.name;
+                  obj.mimeType = file.type;
+                  obj.size = file.size;
+                } catch {
+                  toast('IndexedDB unavailable — file could not be stored.');
+                  return;
+                }
+              }
+            } else {
+              obj[f.name] = String(fd.get(f.name) || '').trim();
+            }
+          }
+
+          if (existing) {
+            const idx = state[tab].findIndex((r) => r.id === id);
+            if (idx >= 0) state[tab][idx] = obj;
+          } else {
+            state[tab].unshift(obj);
+          }
+
+          saveState(`${schema.label} ${existing ? 'updated' : 'added'}!`);
+          closeOverlay('editorOverlay');
+          renderPublic();
+          renderAdmin();
+        };
+
+        openOverlay('editorOverlay');
+      }
+
+      /* =========================================================
+         8. MODALS, SCROLL, THEME & EVENT BINDINGS
+         ========================================================= */
+      function openOverlay(id) { document.getElementById(id).classList.add('open'); }
+      function closeOverlay(id) {
+        document.getElementById(id).classList.remove('open');
+        if (id === 'previewOverlay' && activePreviewUrl) {
+          URL.revokeObjectURL(activePreviewUrl);
+          activePreviewUrl = null;
+          activePreviewDoc = null;
+        }
+      }
+
+      function tryOpenAdmin() {
+        if (sessionStorage.getItem(AUTH_KEY) === 'true') {
+          renderAdmin();
+          openOverlay('adminOverlay');
+        } else {
+          document.getElementById('loginPassword').value = '';
+          openOverlay('loginOverlay');
+          setTimeout(() => document.getElementById('loginPassword').focus(), 60);
+        }
+      }
+
+      let revealObserver;
+      function observeReveals() {
+        if (!('IntersectionObserver' in window)) {
+          document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
+          return;
+        }
+        if (!revealObserver) {
+          revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((en) => {
+              if (en.isIntersecting) {
+                en.target.classList.add('in');
+                revealObserver.unobserve(en.target);
+              }
+            });
+          }, { threshold: 0.1 });
+        }
+        document.querySelectorAll('.reveal:not(.in)').forEach((el) => revealObserver.observe(el));
+      }
+
+      // Header buttons & theme toggle
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        state.Website_Settings.theme = state.Website_Settings.theme === 'dark' ? 'light' : 'dark';
+        saveState(`Switched to ${state.Website_Settings.theme} mode`);
+        applyThemeAndMeta();
+      });
+      document.getElementById('openAdminBtn').addEventListener('click', tryOpenAdmin);
+      document.getElementById('footerAdminBtn').addEventListener('click', tryOpenAdmin);
+      document.getElementById('menuToggle').addEventListener('click', () => {
+        document.getElementById('navLinks').classList.toggle('open');
+      });
+      document.getElementById('navLinks').addEventListener('click', (e) => {
+        if (e.target.tagName === 'A') document.getElementById('navLinks').classList.remove('open');
+      });
+
+      // Project category filter
+      document.getElementById('projectFilters').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter]');
+        if (!btn) return;
+        activeProjectFilter = btn.dataset.filter;
+        renderProjects();
+      });
+
+      // Contact form auto-save to Inbox
+      document.getElementById('contactForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.Messages = state.Messages || [];
+        state.Messages.unshift({
+          id: uid('msg'),
+          name: String(fd.get('name') || '').trim(),
+          email: String(fd.get('email') || '').trim(),
+          subject: String(fd.get('subject') || '').trim(),
+          message: String(fd.get('message') || '').trim(),
+          createdAt: new Date().toISOString()
+        });
+        saveState('Message saved to Admin → Messages!');
+        e.target.reset();
+      });
+
+      // Login & logout
+      document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pwd = document.getElementById('loginPassword').value;
+        if (simpleHash(pwd) === state.Website_Settings.adminPasswordHash) {
+          sessionStorage.setItem(AUTH_KEY, 'true');
+          closeOverlay('loginOverlay');
+          renderAdmin();
+          openOverlay('adminOverlay');
+          toast('Admin Dashboard unlocked');
+        } else {
+          toast('Incorrect password (default: admin123)');
+        }
+      });
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        sessionStorage.removeItem(AUTH_KEY);
+        closeOverlay('adminOverlay');
+        toast('Admin Dashboard locked');
+      });
+
+      // Export / Import / Reset
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `portfolio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast('JSON backup exported!');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const def = createDefaultData();
+            state = {
+              ...def,
+              ...parsed,
+              Personal_Info: { ...def.Personal_Info, ...(parsed.Personal_Info || {}) },
+              Website_Settings: {
+                ...def.Website_Settings,
+                ...(parsed.Website_Settings || {}),
+                visibleSections: { ...def.Website_Settings.visibleSections, ...(parsed.Website_Settings?.visibleSections || {}) }
+              }
+            };
+            saveState('JSON backup imported!');
+            renderPublic();
+            renderAdmin();
+          } catch {
+            toast('Invalid JSON file.');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('resetDataBtn').addEventListener('click', async () => {
+        if (!confirm('Reset all 11 tabs, messages, and uploaded files back to defaults?')) return;
+        state = createDefaultData();
+        try { await idbClear(); } catch {}
+        saveState('All data reset to defaults.');
+        renderPublic();
+        renderAdmin();
+      });
+
+      // Global delegated click actions (preview, download, edit, delete, toggle, close modal)
+      document.addEventListener('click', async (e) => {
+        const closeBtn = e.target.closest('[data-close]');
+        if (closeBtn) return closeOverlay(closeBtn.dataset.close);
+
+        if (e.target.classList.contains('overlay')) return closeOverlay(e.target.id);
+
+        const tabBtn = e.target.closest('[data-admin-tab]');
+        if (tabBtn) {
+          activeAdminTab = tabBtn.dataset.adminTab;
+          adminSearch = '';
+          return renderAdmin();
+        }
+
+        const prevBtn = e.target.closest('[data-preview-doc]');
+        if (prevBtn) return previewDoc(prevBtn.dataset.previewDoc);
+
+        const dlBtn = e.target.closest('[data-download-doc]');
+        if (dlBtn) return downloadDoc(dlBtn.dataset.downloadDoc);
+
+        const toggleBtn = e.target.closest('[data-toggle]');
+        if (toggleBtn && SCHEMAS[activeAdminTab]) {
+          const item = state[activeAdminTab].find((r) => r.id === toggleBtn.dataset.toggle);
+          if (item) {
+            item.visible = item.visible === false ? true : false;
+            saveState(`Visibility set to ${item.visible ? 'Visible' : 'Hidden'}`);
+            renderPublic();
+            renderAdmin();
+          }
+          return;
+        }
+
+        const editBtn = e.target.closest('[data-edit]');
+        if (editBtn && SCHEMAS[activeAdminTab]) return openRecordEditor(activeAdminTab, editBtn.dataset.edit);
+
+        const delBtn = e.target.closest('[data-del]');
+        if (delBtn && SCHEMAS[activeAdminTab]) {
+          if (!confirm('Delete this record permanently?')) return;
+          const id = delBtn.dataset.del;
+          state[activeAdminTab] = state[activeAdminTab].filter((r) => r.id !== id);
+          if (SCHEMAS[activeAdminTab].isDoc) {
+            try { await idbDelete(id); } catch {}
+          }
+          saveState('Record deleted.');
+          renderPublic();
+          renderAdmin();
+          return;
+        }
+
+        const delMsg = e.target.closest('[data-del-msg]');
+        if (delMsg) {
+          state.Messages = (state.Messages || []).filter((m) => m.id !== delMsg.dataset.delMsg);
+          saveState('Message deleted.');
+          renderAdmin();
+        }
+      });
+
+      document.getElementById('previewDownloadBtn').addEventListener('click', () => {
+        if (activePreviewDoc) downloadDoc(activePreviewDoc);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          ['previewOverlay', 'editorOverlay', 'adminOverlay', 'loginOverlay'].forEach((id) => {
+            if (document.getElementById(id).classList.contains('open')) closeOverlay(id);
+          });
+        }
+      });
+
+      // Scroll progress & active nav link
+      window.addEventListener('scroll', () => {
+        const doc = document.documentElement;
+        const pct = doc.scrollHeight > doc.clientHeight ? (doc.scrollTop / (doc.scrollHeight - doc.clientHeight)) * 100 : 0;
+        document.getElementById('scrollProgress').style.width = `${pct}%`;
+
+        let current = '';
+        ALL_SECTIONS.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && el.style.display !== 'none' && window.scrollY >= el.offsetTop - 160) current = id;
+        });
+        document.querySelectorAll('.nav-links a').forEach((a) => {
+          a.classList.toggle('active', a.getAttribute('href') === `#${current}`);
+        });
+      }, { passive: true });
+
+      // Initial render
+      renderPublic();
+    })();
+  </script>
+</body>
+</html>
